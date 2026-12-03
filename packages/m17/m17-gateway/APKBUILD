@@ -2,7 +2,7 @@
 # Maintainer: Jim Ancona, N1ADJ <jancona@users.noreply.github.com>
 pkgname=m17-gateway
 pkgver=0.10.3
-pkgrel=0
+pkgrel=1
 pkgdesc="M17 hotspot gateway for CC1200, SX1255 and MMDVM radio HATs"
 url="https://github.com/jancona/m17"
 arch="aarch64"

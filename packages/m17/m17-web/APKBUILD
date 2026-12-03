@@ -2,7 +2,7 @@
 pkgname=m17-web
 _commit=8f3918454c7fd88d6c265133e9ae47b1c0ad8678
 pkgver=0_git20261201
-pkgrel=0
+pkgrel=1
 pkgdesc="Web UI (dashboard, setup wizard and admin pages) for M17 hotspots running m17-hotspot-os"
 # Renamed from m17-admin (2026-11). A hotspot gets it with its next OS
 # release; the old package keeps its files until then.

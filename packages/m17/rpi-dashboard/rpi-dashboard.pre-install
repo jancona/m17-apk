@@ -4,6 +4,6 @@
 addgroup -S www-data 2>/dev/null
 getent passwd www-data >/dev/null || \
 	adduser -S -D -H -h /var/www -s /sbin/nologin -G www-data www-data 2>/dev/null
-addgroup -S m17-gateway-control 2>/dev/null
+addgroup -S -g 900 m17-gateway-control 2>/dev/null
 addgroup www-data m17-gateway-control 2>/dev/null
 exit 0
