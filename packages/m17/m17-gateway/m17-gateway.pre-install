@@ -2,10 +2,18 @@
 # m17-gateway runs as its own user, with access to the HAT's serial port,
 # GPIO, SPI and sound devices. Members of m17-gateway-control (e.g. the web
 # dashboard) may edit its configuration.
-for g in gpio spi m17-gateway m17-gateway-control; do
+#
+# Fixed IDs from a block (900-999) that adduser -S and addgroup -S, which
+# count up from 100, don't reach. Files on a kept data partition
+# (m17-hotspot-os's /data) are owned by number, so the IDs must be the same
+# in every install: m17-gateway-control 900, m17-gateway 901, m17-web 902.
+# Never change them.
+for g in gpio spi; do
 	addgroup -S "$g" 2>/dev/null
 done
-adduser -S -D -H -h /opt/m17/m17-gateway -s /sbin/nologin -G m17-gateway \
+addgroup -S -g 900 m17-gateway-control 2>/dev/null
+addgroup -S -g 901 m17-gateway 2>/dev/null
+adduser -S -D -H -u 901 -h /opt/m17/m17-gateway -s /sbin/nologin -G m17-gateway \
 	-g "M17 gateway" m17-gateway 2>/dev/null
 for g in dialout gpio spi audio; do
 	addgroup m17-gateway "$g" 2>/dev/null

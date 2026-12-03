@@ -2,7 +2,7 @@
 pkgname=rpi-dashboard
 _commit=57cd8591da9cd68b313c7352111b717ca8ca12b4
 pkgver=1.4.1_git20261108
-pkgrel=1
+pkgrel=2
 pkgdesc="Web dashboard for M17 hotspots running m17-gateway"
 url="https://github.com/M17-Project/rpi-dashboard"
 arch="noarch"
