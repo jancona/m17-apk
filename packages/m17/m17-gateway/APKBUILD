@@ -5,7 +5,7 @@ pkgver=0.10.6
 pkgrel=0
 pkgdesc="M17 hotspot gateway for CC1200, SX1255 and MMDVM radio HATs"
 url="https://github.com/jancona/m17"
-arch="aarch64"
+arch="aarch64 armhf"
 license="Apache-2.0"
 makedepends="go"
 install="$pkgname.pre-install $pkgname.post-install"
@@ -24,6 +24,11 @@ options="net !fhs"
 export GOTOOLCHAIN=auto
 export GOFLAGS="$GOFLAGS -trimpath -mod=readonly -modcacherw"
 export CGO_ENABLED=0
+# armhf: the Pi Zero W is ARMv6, and Go can't build position-independent
+# executables (Alpine's default) for 32-bit ARM without cgo
+case "$CARCH" in
+	armhf) export GOARM=6 GOFLAGS="$GOFLAGS -buildmode=exe" ;;
+esac
 
 build() {
 	cd cmd/m17-gateway
