@@ -1,6 +1,6 @@
 # m17-apk
 
-Alpine Linux packages for [M17](https://m17project.org/) hotspots: m17-gateway, the web dashboard, HAT firmware and the SX1255 audio overlay. They're built for aarch64 (Raspberry Pi Zero 2 W and later) on Alpine 3.23, and used by [m17-hotspot-os](https://github.com/jancona/m17-hotspot-os); they install on any Alpine system.
+Alpine Linux packages for [M17](https://m17project.org/) hotspots: m17-gateway, the web dashboard, HAT firmware and the SX1255 audio overlay. They're built for aarch64 (Raspberry Pi Zero 2 W and later) and armhf (ARMv6, so every Pi, including the original Zero W) on Alpine 3.23, and used by [m17-hotspot-os](https://github.com/jancona/m17-hotspot-os); they install on any Alpine system.
 
 ## Packages
 
@@ -32,14 +32,17 @@ Then set your callsign and modem in `/etc/m17-gateway.ini`, and start the gatewa
 
 ## Building
 
-Every push builds all packages in an `alpine:3.23` container on an arm64 runner and test-installs them. Pushes to `main` are signed with the repository key and published to GitHub Pages; pull requests are built with a throwaway key.
+Every push builds all packages for both architectures in `alpine:3.23` containers on arm64 runners and test-installs them. armhf is emulated with QEMU, as the Pi Zero W's CPU. Pushes to `main` are signed with the repository key and published to GitHub Pages; pull requests are built with a throwaway key.
 
-Locally (Docker, arm64 or with qemu-user):
+Locally (Docker; arm64, or with QEMU registered):
 
 ```bash
 scripts/build-in-docker.sh out              # every package
 scripts/build-in-docker.sh out m17-gateway  # one package
+ARCH=armhf scripts/build-in-docker.sh out-armhf
 ```
+
+armhf needs QEMU registered for 32-bit ARM, for example with `docker run --rm --privileged tonistiigi/binfmt --install arm`.
 
 A local build is signed with a throwaway key whose public half is put in `out/`.
 

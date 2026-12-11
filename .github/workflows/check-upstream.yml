@@ -43,13 +43,19 @@ jobs:
 
       # Pull requests opened with GITHUB_TOKEN don't start other workflows,
       # so build and test here, before opening one
-      - name: Build (throwaway key)
+      - uses: docker/setup-qemu-action@v4
         if: steps.check.outputs.changed != ''
-        run: sh scripts/build-in-docker.sh out
+        with:
+          platforms: arm
 
-      - name: Install test
+      - name: Build (throwaway key) and install test
         if: steps.check.outputs.changed != ''
-        run: sh scripts/install-test.sh out
+        run: |
+          for ARCH in aarch64 armhf; do
+            export ARCH
+            sh scripts/build-in-docker.sh "out-$ARCH"
+            sh scripts/install-test.sh "out-$ARCH"
+          done
 
       - name: Open or update the pull request
         if: steps.check.outputs.changed != ''

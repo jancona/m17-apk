@@ -1,10 +1,12 @@
 #!/bin/sh
 # install-test.sh - install every package from a built repository in a
 # fresh Alpine container and check the result
-# Usage: scripts/install-test.sh REPO_DIR   (the output of build.sh)
+# Usage: [ARCH=armhf] scripts/install-test.sh REPO_DIR   (the output of build.sh)
 set -eu
+. "$(cd "$(dirname "$0")" && pwd)/platform.sh"
 OUT=$(cd "${1:?usage: install-test.sh REPO_DIR}" && pwd)
-exec docker run --rm --platform linux/arm64 -v "$OUT":/repo:ro "alpine:${ALPINE_VERSION:-3.23}" sh -c '
+# shellcheck disable=SC2086  # several arguments
+exec docker run --rm $DOCKER_PLATFORM -v "$OUT":/repo:ro "alpine:${ALPINE_VERSION:-3.23}" sh -c '
 	set -e
 	cp /repo/*.rsa.pub /etc/apk/keys/
 	echo /repo/m17 >> /etc/apk/repositories

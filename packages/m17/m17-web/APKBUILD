@@ -8,7 +8,7 @@ pkgdesc="Web UI (dashboard, setup wizard and admin pages) for M17 hotspots runni
 # release; the old package keeps its files until then.
 replaces="m17-admin"
 url="https://github.com/jancona/m17-web"
-arch="aarch64"
+arch="aarch64 armhf"
 license="Apache-2.0"
 # Its root actions go through m17-hotspot-os's admin helper (with the
 # image's doas rule). It replaced rpi-dashboard, whose admin password it
@@ -28,6 +28,11 @@ options="net"
 export GOTOOLCHAIN=auto
 export GOFLAGS="$GOFLAGS -trimpath -mod=readonly -modcacherw"
 export CGO_ENABLED=0
+# armhf: the Pi Zero W is ARMv6, and Go can't build position-independent
+# executables (Alpine's default) for 32-bit ARM without cgo
+case "$CARCH" in
+	armhf) export GOARM=6 GOFLAGS="$GOFLAGS -buildmode=exe" ;;
+esac
 
 build() {
 	go build -ldflags "-s -w" -o m17-web ./cmd/m17-web
