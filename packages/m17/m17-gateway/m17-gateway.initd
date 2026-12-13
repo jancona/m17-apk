@@ -17,6 +17,12 @@ output_log="$M17_GATEWAY_LOGDIR/m17-gateway.log"
 error_log="$M17_GATEWAY_LOGDIR/m17-gateway.log"
 respawn_delay=10
 respawn_max=0
+# Run ahead of the dashboard and everything else, so that on a single-core Pi
+# a page refresh can't interrupt the audio. Plain nice isn't enough: the
+# kernel shares the CPU between sessions (autogroups), and nice only counts
+# within one. --nicelevel also sets the autogroup's nice value, every time
+# the gateway is started or respawned.
+supervise_daemon_args="--nicelevel -15"
 
 depend() {
 	need localmount
