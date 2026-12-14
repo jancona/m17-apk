@@ -22,7 +22,11 @@ respawn_max=0
 # kernel shares the CPU between sessions (autogroups), and nice only counts
 # within one. --nicelevel also sets the autogroup's nice value, every time
 # the gateway is started or respawned.
-supervise_daemon_args="--nicelevel -15"
+# Don't go much lower than -10. The nice value counts twice, for the threads
+# and the autogroup, and on a 32-bit kernel (since Linux 6.17) their product
+# overflows when a few threads are waiting: 3 at -15, 24 at -10. The gateway
+# then gets almost no CPU whenever anything else is busy, as on a Pi Zero W.
+supervise_daemon_args="--nicelevel -10"
 
 depend() {
 	need localmount
