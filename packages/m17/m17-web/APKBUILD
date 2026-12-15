@@ -1,7 +1,7 @@
 # Maintainer: Jim Ancona, N1ADJ <jancona@users.noreply.github.com>
 pkgname=m17-web
-_commit=f9ffe32229348592ffcace72cdbc16226110f16d
-pkgver=0_git20261213
+_commit=94c63d731af33d8410e7ea666153d871159ed50b
+pkgver=0_git20261215
 pkgrel=0
 pkgdesc="Web UI (dashboard, setup wizard and admin pages) for M17 hotspots running m17-hotspot-os"
 # Renamed from m17-admin (2026-11). A hotspot gets it with its next OS
@@ -51,6 +51,6 @@ package() {
 }
 
 sha512sums="
-737e86f3bcfdb225a1d96b7378353c405303860bc9c4c5864819abb4f05707e70c817064c0f391680f54d88d38f7e38860dd92b7384cc6e1021e2b09321a6998  m17-web-f9ffe32229348592ffcace72cdbc16226110f16d.tar.gz
+584eee2b5013028aa4038b8b49822e71f7d595354b945809ac96a23d79dba8af9eed79ab61b0a10bc63521acad8d55fca94a6acbec1d84a157b4fd54e1dbfaae  m17-web-94c63d731af33d8410e7ea666153d871159ed50b.tar.gz
 f2be8443f8daa967419341caa4d8bdd3a52df6af6b8be8718106e2ab3ad3267733e1ef6bdec48fc8d8054816138945b4cf8207e812e905a52d0b3b3bdeda0f35  m17-web.initd
 "
