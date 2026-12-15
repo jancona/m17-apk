@@ -1,7 +1,7 @@
 #!/bin/sh
 # install-test.sh - install every package from a built repository in a
 # fresh Alpine container and check the result
-# Usage: [ARCH=armhf] scripts/install-test.sh REPO_DIR   (the output of build.sh)
+# Usage: [ARCH=aarch64] scripts/install-test.sh REPO_DIR   (the output of build.sh)
 set -eu
 . "$(cd "$(dirname "$0")" && pwd)/platform.sh"
 OUT=$(cd "${1:?usage: install-test.sh REPO_DIR}" && pwd)

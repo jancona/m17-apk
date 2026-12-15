@@ -1,7 +1,7 @@
 #!/bin/sh
 # build-in-docker.sh - run scripts/build.sh in an Alpine container
-# Usage: [ARCH=armhf] scripts/build-in-docker.sh OUTPUT_DIR [PACKAGE...]
-# ARCH is aarch64 unless set.
+# Usage: [ARCH=aarch64] scripts/build-in-docker.sh OUTPUT_DIR [PACKAGE...]
+# ARCH is armhf unless set.
 set -eu
 REPO_DIR=$(cd "$(dirname "$0")/.." && pwd)
 . "$REPO_DIR/scripts/platform.sh"

@@ -19,19 +19,17 @@ env:
   ALPINE_VERSION: "3.23"
 
 jobs:
+  # armhf only, since m17-hotspot-os 2026.12.14.1: it runs on every Pi
+  # from the Zero W up
   build:
-    strategy:
-      matrix:
-        arch: [aarch64, armhf]
     runs-on: ubuntu-24.04-arm
     env:
-      ARCH: ${{ matrix.arch }}
+      ARCH: armhf
     steps:
       - uses: actions/checkout@v6
 
-      # armhf is emulated
+      # armhf is emulated: the runners can't run 32-bit ARM code natively
       - uses: docker/setup-qemu-action@v4
-        if: matrix.arch == 'armhf'
         with:
           platforms: arm
 
@@ -52,11 +50,12 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: packages-${{ matrix.arch }}
+          name: packages-armhf
           path: out/
           retention-days: 14
 
-  # Both architectures or neither: publishing replaces the whole site
+  # Publishing replaces the whole site, so the aarch64 packages published
+  # before the switch to armhf are no longer served
   publish:
     needs: build
     if: github.ref == 'refs/heads/main'
@@ -84,9 +83,7 @@ jobs:
           cp out/*.rsa.pub site/
           cp README.md site/README.md
           find site -type f | sort
-          for arch in aarch64 armhf; do
-            test -s "site/v$ALPINE_VERSION/m17/$arch/APKINDEX.tar.gz"
-          done
+          test -s "site/v$ALPINE_VERSION/m17/armhf/APKINDEX.tar.gz"
 
       - uses: actions/upload-pages-artifact@v4
         with:

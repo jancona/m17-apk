@@ -7,7 +7,7 @@
 # Usage: scripts/build.sh OUTPUT_DIR [PACKAGE...]
 #
 # OUTPUT_DIR gets <repo>/<arch>/*.apk and a signed APKINDEX.tar.gz, e.g.
-# OUTPUT_DIR/m17/aarch64/. With no PACKAGE names, every package under
+# OUTPUT_DIR/m17/armhf/. With no PACKAGE names, every package under
 # packages/ is built.
 #
 # Signing key: if ABUILD_PRIVATE_KEY is set (CI), it is used with the
