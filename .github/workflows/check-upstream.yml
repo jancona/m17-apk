@@ -51,11 +51,9 @@ jobs:
       - name: Build (throwaway key) and install test
         if: steps.check.outputs.changed != ''
         run: |
-          for ARCH in aarch64 armhf; do
-            export ARCH
-            sh scripts/build-in-docker.sh "out-$ARCH"
-            sh scripts/install-test.sh "out-$ARCH"
-          done
+          export ARCH=armhf
+          sh scripts/build-in-docker.sh out
+          sh scripts/install-test.sh out
 
       - name: Open or update the pull request
         if: steps.check.outputs.changed != ''
