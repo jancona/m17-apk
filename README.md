@@ -1,6 +1,6 @@
 # m17-apk
 
-Alpine Linux packages for [M17](https://m17project.org/) hotspots: m17-gateway, the web dashboard, HAT firmware and the SX1255 audio overlay. They're built for armhf (ARMv6, so every Pi from the original Zero W up, including the 64-bit ones) on Alpine 3.23, and used by [m17-hotspot-os](https://github.com/jancona/m17-hotspot-os); they install on any Alpine system.
+Alpine Linux packages for [M17](https://m17project.org/) hotspots: m17-gateway, the web dashboard, HAT firmware and the SX1255 audio overlay. They're built for armhf (ARMv6, so every Pi from the original Zero W up, including the 64-bit ones) on Alpine 3.23, and used by [Cygnet](https://github.com/jancona/cygnet17); they install on any Alpine system.
 
 ## Packages
 
@@ -34,7 +34,7 @@ Then set your callsign and modem in `/etc/m17-gateway.ini`, and start the gatewa
 
 ## Building
 
-Every push builds all packages for armhf in `alpine:3.23` containers on arm64 runners and test-installs them. armhf is emulated with QEMU, as the Pi Zero W's CPU. aarch64 packages were published too until December 2026, when m17-hotspot-os switched to armhf only; they are no longer served. Pushes to `main` are signed with the repository key and published to GitHub Pages; pull requests are built with a throwaway key.
+Every push builds all packages for armhf in `alpine:3.23` containers on arm64 runners and test-installs them. armhf is emulated with QEMU, as the Pi Zero W's CPU. aarch64 packages were published too until December 2026, when Cygnet (then m17-hotspot-os) switched to armhf only; they are no longer served. Pushes to `main` are signed with the repository key and published to GitHub Pages; pull requests are built with a throwaway key.
 
 Locally (Docker, with QEMU registered for 32-bit ARM, for example with `docker run --rm --privileged tonistiigi/binfmt --install arm`):
 
@@ -56,7 +56,7 @@ m17-gateway is built with `GOTOOLCHAIN=auto` because its `go.mod` asks for a new
 
 ### Upstream updates
 
-A daily workflow ([`check-upstream.yml`](.github/workflows/check-upstream.yml), also runnable by hand) runs `scripts/check-upstream.sh` to find newer upstream versions: a new release of m17-gateway or the CC1200 firmware, a new rpi-dashboard commit, or a new commit that changed the MMDVM / MMDVM_HS `release/` folder or the SX1255 overlay. It updates the APKBUILDs, recomputes the checksums, builds and test-installs everything, then opens (or updates) one "Upstream updates" pull request. Merging it publishes the packages; m17-hotspot-os's weekly check then builds a new OS release with them.
+A daily workflow ([`check-upstream.yml`](.github/workflows/check-upstream.yml), also runnable by hand) runs `scripts/check-upstream.sh` to find newer upstream versions: a new release of m17-gateway or the CC1200 firmware, a new rpi-dashboard commit, or a new commit that changed the MMDVM / MMDVM_HS `release/` folder or the SX1255 overlay. It updates the APKBUILDs, recomputes the checksums, builds and test-installs everything, then opens (or updates) one "Upstream updates" pull request. Merging it publishes the packages; Cygnet's weekly check then builds a new OS release with them.
 
 If a firmware repository adds or removes a board's file, the pull request (or the run's summary) says so: those lists are updated by hand. Snapshot versions never go down: a second commit on the same day bumps `pkgrel`.
 

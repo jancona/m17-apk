@@ -1,16 +1,16 @@
 # Maintainer: Jim Ancona, N1ADJ <jancona@users.noreply.github.com>
 pkgname=m17-web
-_commit=767fdb498f50adcdd1e506260faf52d5805246b3
-pkgver=0_git20261215
-pkgrel=1
-pkgdesc="Web UI (dashboard, setup wizard and admin pages) for M17 hotspots running m17-hotspot-os"
+_commit=8b34cbaab4f67b7eb814ad932e77d4aa830f01f4
+pkgver=0_git20261217
+pkgrel=0
+pkgdesc="Web UI (dashboard, setup wizard and admin pages) for M17 hotspots running Cygnet"
 # Renamed from m17-admin (2026-11). A hotspot gets it with its next OS
 # release; the old package keeps its files until then.
 replaces="m17-admin"
 url="https://github.com/jancona/m17-web"
 arch="aarch64 armhf"
 license="Apache-2.0"
-# Its root actions go through m17-hotspot-os's admin helper (with the
+# Its root actions go through Cygnet's admin helper (with the
 # image's doas rule). It replaced rpi-dashboard, whose admin password it
 # reads until it has its own, so it no longer needs it installed.
 depends="doas"
@@ -51,6 +51,6 @@ package() {
 }
 
 sha512sums="
-007a2796c32555bc849960b60d8ac1b416c0beab620b537ae047971bd3733477c5a32368fb04dba6b4e08f7ed75f0785a9a87da3f00927f3fb9efcd2693679c6  m17-web-767fdb498f50adcdd1e506260faf52d5805246b3.tar.gz
+79d7cca0be3060c6c76ed6083b5846c6389bce53c45e6f7ee9eef92d1266c34d1dd4ca3961ee20a4280ab2a579d8682e426363d5e4b9d25478fa9b01c1337574  m17-web-8b34cbaab4f67b7eb814ad932e77d4aa830f01f4.tar.gz
 f2be8443f8daa967419341caa4d8bdd3a52df6af6b8be8718106e2ab3ad3267733e1ef6bdec48fc8d8054816138945b4cf8207e812e905a52d0b3b3bdeda0f35  m17-web.initd
 "
