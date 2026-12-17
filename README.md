@@ -20,11 +20,13 @@ Firmware is installed under `/usr/share/m17-firmware/<family>/`; flashing it is 
 ## Using the repository
 
 ```bash
-wget -O /etc/apk/keys/m17-apk.rsa.pub https://jancona.github.io/m17-apk/m17-apk.rsa.pub
-echo "https://jancona.github.io/m17-apk/v3.23/m17" >> /etc/apk/repositories
+wget -O /etc/apk/keys/m17-apk.rsa.pub https://apk.cygnet17.org/m17-apk.rsa.pub
+echo "https://apk.cygnet17.org/v3.23/m17" >> /etc/apk/repositories
 apk update
 apk add m17-gateway m17-gateway-openrc rpi-dashboard
 ```
+
+The repository is published with GitHub Pages behind `apk.cygnet17.org`, the project's own domain, so it can move without changing the URL built into every hotspot. The old `https://jancona.github.io/m17-apk` address redirects there; apk follows the redirect, with a warning.
 
 Then set your callsign and modem in `/etc/m17-gateway.ini`, and start the gateway with `rc-update add m17-gateway && rc-service m17-gateway start`. For the dashboard, enable `php-fpm84` and nginx with the site from `/usr/share/rpi-dashboard/nginx-site.conf`, and set its admin password with `doas -u www-data php84 /opt/m17/rpi-dashboard/set_password.php`.
 
