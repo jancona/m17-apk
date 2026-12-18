@@ -1,8 +1,8 @@
 # Maintainer: Jim Ancona, N1ADJ <jancona@users.noreply.github.com>
 pkgname=m17-web
-_commit=231c77bcc5e3593857a634de874207c011946977
+_commit=049d4669354018fff07e99f1c8c6831e3ef6ce62
 pkgver=0_git20261218
-pkgrel=1
+pkgrel=2
 pkgdesc="Web UI (dashboard, setup wizard and admin pages) for M17 hotspots running Cygnet"
 # Renamed from m17-admin (2026-11). A hotspot gets it with its next OS
 # release; the old package keeps its files until then.
@@ -51,6 +51,6 @@ package() {
 }
 
 sha512sums="
-1ab7614c8fcc93a32e3106368cb173cb1de9fff4b73a0b3e0aa464826964bcf582f409ded24fc68e9346b72d5a816e651c549a2835b382b213ddece03dc6e879  m17-web-231c77bcc5e3593857a634de874207c011946977.tar.gz
+bfaae2356efb20fd23f219f1fbf9d2a7a383f77229b70333ca8084bc1c58cda169805a5b1af9e92eafe30deebf8e58fdee05bf9da7f421286daa5ccd454e8cfc  m17-web-049d4669354018fff07e99f1c8c6831e3ef6ce62.tar.gz
 f2be8443f8daa967419341caa4d8bdd3a52df6af6b8be8718106e2ab3ad3267733e1ef6bdec48fc8d8054816138945b4cf8207e812e905a52d0b3b3bdeda0f35  m17-web.initd
 "
