@@ -1,0 +1,12 @@
+#!/bin/sh
+# MMDVM-Display and MMDVM-Info run as their own user. dialout: I2C (Cygnet
+# gives /dev/i2c-* to it) and serial screens.
+#
+# Fixed IDs, from the block m17-gateway.pre-install describes, so files
+# on a kept data partition stay this account's from one install to the
+# next. Never change them.
+addgroup -S -g 903 mmdvm-display 2>/dev/null
+adduser -S -D -H -u 903 -h /var/empty -s /sbin/nologin -G mmdvm-display \
+	-g "MMDVM display driver" mmdvm-display 2>/dev/null
+addgroup mmdvm-display dialout 2>/dev/null
+exit 0

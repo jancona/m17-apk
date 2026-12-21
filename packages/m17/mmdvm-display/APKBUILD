@@ -1,0 +1,93 @@
+# Contributor: Jim Ancona, N1ADJ <jancona@users.noreply.github.com>
+# Maintainer: Jim Ancona, N1ADJ <jancona@users.noreply.github.com>
+pkgname=mmdvm-display
+# Our changes are on branches of these forks. scripts/check-upstream.sh says
+# when the projects they come from have something newer.
+#   MMDVM-Display cygnet: Cygnet's idle screen, long IPv6 addresses
+#   MMDVM-Info ipv6-addresses: long IPv6 addresses, no link-local ones
+#   ArduiPi_OLED i2c-no-devmem: I2C screens without /dev/mem
+_commit=73ed2448e98c574088f42adb544248f8a16cf005
+_info_commit=a5e368b238fe514834b6f28b9c7803c56a81bfb9
+_oled_commit=d9c8a93673e28049fdf2f662f25eb2e65124b73d
+pkgver=0_git20261221
+pkgrel=0
+pkgdesc="Display driver (OLED, Nextion, LCDproc, TFT Surenoo, framebuffer) for MMDVM and M17 hotspots, with MMDVM-Info"
+url="https://github.com/M17-Project/MMDVM-Display"
+arch="aarch64 armhf"
+license="GPL-2.0-only AND BSD-3-Clause"
+makedepends="i2c-tools-dev linux-headers mosquitto-dev nlohmann-json"
+install="$pkgname.pre-install $pkgname.post-install"
+subpackages="$pkgname-openrc"
+source="MMDVM-Display-$_commit.tar.gz::https://github.com/jancona/MMDVM-Display/archive/$_commit.tar.gz
+	MMDVM-Info-$_info_commit.tar.gz::https://github.com/jancona/MMDVM-Info/archive/$_info_commit.tar.gz
+	ArduiPi_OLED-$_oled_commit.tar.gz::https://github.com/jancona/ArduiPi_OLED/archive/$_oled_commit.tar.gz
+	MMDVM-Info.ini
+	mmdvm-display.initd
+	mmdvm-info.initd
+	mmdvm-display-halt.initd
+	mmdvm-display-message.cpp
+	"
+builddir="$srcdir"
+options="!check" # no test suite
+
+prepare() {
+	mv MMDVM-Display-$_commit display
+	mv MMDVM-Info-$_info_commit info
+	mv ArduiPi_OLED-$_oled_commit oled
+	# The version the programs log; a tarball has no git index to ask
+	sed -i "s/0000000000000000000000000000000000000000/$_commit/" display/Makefile
+	sed -i "s/0000000000000000000000000000000000000000/$_info_commit/" info/Makefile
+}
+
+build() {
+	# The OLED library, linked in statically: nothing else uses it.
+	# OLED_I2C_RESET=-1 (our change): I2C screens use only /dev/i2c-1, not
+	# /dev/mem, so the program needs no privileges and works on every Pi.
+	local oledflags="-I$srcdir/oled -DOLED_I2C_RESET=-1"
+	cd "$srcdir"/oled
+	for f in ArduiPi_OLED Adafruit_GFX; do
+		${CXX:-g++} $CXXFLAGS -pthread -fno-rtti -c $f.cpp
+	done
+	${CC:-gcc} $CFLAGS -c bcm2835.c
+	ar rcs libArduiPi_OLED.a ArduiPi_OLED.o Adafruit_GFX.o bcm2835.o
+
+	cd "$srcdir"/display
+	make -j$(nproc) CXX="${CXX:-g++}" \
+		CFLAGS="$CXXFLAGS -std=c++11 -Wall -pthread -DUSE_OLED $oledflags" \
+		LDFLAGS="$LDFLAGS -L$srcdir/oled" \
+		LIBS="-lArduiPi_OLED -li2c -lpthread -lutil -lmosquitto"
+
+	# Shutdown messages: ours, see mmdvm-display.initd
+	cd "$srcdir"
+	${CXX:-g++} $CXXFLAGS -std=c++11 -Wall -pthread $oledflags \
+		-o mmdvm-display-message mmdvm-display-message.cpp \
+		$LDFLAGS -Loled -lArduiPi_OLED -li2c -lpthread
+
+	cd "$srcdir"/info
+	make -j$(nproc) CXX="${CXX:-g++}" \
+		CFLAGS="$CXXFLAGS -std=c++17 -Wall -pthread $LDFLAGS"
+}
+
+package() {
+	install -Dm755 display/MMDVM-Display "$pkgdir"/usr/bin/MMDVM-Display
+	install -Dm755 display/NextionUpdater "$pkgdir"/usr/bin/NextionUpdater
+	install -Dm755 info/MMDVM-Info "$pkgdir"/usr/bin/MMDVM-Info
+	install -Dm755 mmdvm-display-message "$pkgdir"/usr/bin/mmdvm-display-message
+	install -Dm644 display/MMDVM-Display.ini "$pkgdir"/usr/share/$pkgname/MMDVM-Display.ini.example
+	install -Dm644 "$srcdir"/MMDVM-Info.ini "$pkgdir"/usr/share/$pkgname/MMDVM-Info.ini
+	install -Dm755 "$srcdir"/mmdvm-display.initd "$pkgdir"/etc/init.d/mmdvm-display
+	install -Dm755 "$srcdir"/mmdvm-info.initd "$pkgdir"/etc/init.d/mmdvm-info
+	install -Dm755 "$srcdir"/mmdvm-display-halt.initd "$pkgdir"/etc/init.d/mmdvm-display-halt
+	cp -r display/overlays "$pkgdir"/usr/share/$pkgname/overlays
+	install -Dm644 display/LICENSE "$pkgdir"/usr/share/licenses/$pkgname/LICENSE
+}
+sha512sums="
+779c48afefa2aa48322ebea3a08b44718a677a52c8c7480b38d81cf2666ba5511d2172042a93be16741bfed74ec1e8d23077e61617be78027502708482aaadf9  MMDVM-Display-73ed2448e98c574088f42adb544248f8a16cf005.tar.gz
+5ff374314f6ebcf370f69330ae06d30ae65f806b4c37c71b441fe0011563dc4c4d5b5b6b9a7634db62c0cb1d9d80c0da22993fb7d34fca2de75c0c4672c82f50  MMDVM-Info-a5e368b238fe514834b6f28b9c7803c56a81bfb9.tar.gz
+d0873e5d9a7ad59a1a914152ff5c6630754e94c9ae11db808b152386ee7edd40813ca33445016001c8e6e9e0e186fbec88598af0b9b8088ef85800e80a18dd2e  ArduiPi_OLED-d9c8a93673e28049fdf2f662f25eb2e65124b73d.tar.gz
+6d93703adc0c601f46bcc66745142339d82c3014624c7ed88730d5e3100781929630a7e2f91af13656ce607a63461ea8537d436ef4fa4c2033717794130c07a0  MMDVM-Info.ini
+31784ec49abb6a211d2884121098bb4e383c8f05db44d019300e8a6127a467afa8d456aad73053fc36d0450b74840907631dc8050a3c150fbc91577854644a88  mmdvm-display.initd
+4f66b6cc1bece3c34051433d69df106acac19d633efada8ee6c7ace0d58980fede5e60e59b52042ad96dd15df7191b8d2b5052e8d1cd5f17ab8191580d730fac  mmdvm-info.initd
+4b4940bbb5b1ffae26cb42e218c13fc3c4142bfaec06a49c3d75ac9495412f6d6a8af1f69cd26b4bd5e71f8680d1678b785a2829421a4903df6047cb8f4098e5  mmdvm-display-halt.initd
+10a80a9d6f0eb992d492fdeddfce7d090b63ddebc25ed664a3ac62a12bbe2e1ed54ef739ab1be3cb60bd7a22d644ed5e88ad519555864743709d8ab10da0e57e  mmdvm-display-message.cpp
+"
