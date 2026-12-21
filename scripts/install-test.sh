@@ -11,7 +11,8 @@ exec docker run --rm $DOCKER_PLATFORM -v "$OUT":/repo:ro "alpine:${ALPINE_VERSIO
 	cp /repo/*.rsa.pub /etc/apk/keys/
 	echo /repo/m17 >> /etc/apk/repositories
 	apk add -q --no-cache rpi-dashboard m17-gateway-openrc m17-firmware-cc1200 \
-		m17-firmware-mmdvm m17-firmware-mmdvm-hs m17-sx1255-overlay m17-web m17-web-openrc
+		m17-firmware-mmdvm m17-firmware-mmdvm-hs m17-sx1255-overlay m17-web m17-web-openrc \
+		mmdvm-display mmdvm-display-openrc
 	/opt/m17/m17-gateway/m17-gateway -h 2>&1 | grep -q -- -config
 	test -f /etc/m17-gateway/m17-gateway.ini
 	test -L /etc/m17-gateway.ini
@@ -20,10 +21,19 @@ exec docker run --rm $DOCKER_PLATFORM -v "$OUT":/repo:ro "alpine:${ALPINE_VERSIO
 	test -n "$(ls /usr/share/m17-firmware/mmdvm_hs/)"
 	test -n "$(ls /usr/share/m17-firmware/mmdvm/)"
 	test -f /usr/share/m17-firmware/cc1200/CC1200_HAT-fw.bin
-	apk info -v | grep -E "^(m17|rpi-dashboard)" | sort
+	apk info -v | grep -E "^(m17|mmdvm|rpi-dashboard)" | sort
 	/usr/bin/m17-web -h 2>&1 | grep -q -- -state-dir
 	id m17-web | grep -q dialout
 	test "$(stat -c %U:%a /var/lib/m17-web)" = "m17-web:700"
 	test -x /etc/init.d/m17-web
+	id mmdvm-display | grep -q "uid=903.*dialout"
+	grep -qx "Display=Dummy" /etc/mmdvm-display/MMDVM-Display.ini
+	grep -qx "HostMQTTName=m17-gateway" /etc/mmdvm-display/MMDVM-Display.ini
+	test -x /etc/init.d/mmdvm-display
+	test -x /etc/init.d/mmdvm-info
+	test -x /etc/init.d/mmdvm-display-halt
+	mmdvm-display-message /etc/mmdvm-display/MMDVM-Display.ini test
+	/usr/bin/MMDVM-Display -v | grep -q MMDVM-Display
+	/usr/bin/MMDVM-Info -v | grep -q MMDVM-Info
 	echo "install test passed"
 '

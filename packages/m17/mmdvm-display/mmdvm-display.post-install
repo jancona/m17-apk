@@ -1,0 +1,19 @@
+#!/bin/sh
+# Create the settings the first time, from the packaged example, with no
+# display chosen (Display=Dummy: the services don't start) and reading
+# m17-gateway's status.
+CONF_DIR=/etc/mmdvm-display
+INI=$CONF_DIR/MMDVM-Display.ini
+mkdir -p "$CONF_DIR"
+if [ ! -e "$INI" ]; then
+	# Level 3 leaves out a debug line for every message
+	sed -e 's/^Display=.*/Display=Dummy/' \
+	    -e 's/^HostMQTTName=.*/HostMQTTName=m17-gateway/' \
+	    -e 's/^MQTTLevel=.*/MQTTLevel=0/' \
+	    -e 's/^Scroll=.*/Scroll=0/' \
+	    -e 's/^DisplayLevel=.*/DisplayLevel=3/' \
+	    /usr/share/mmdvm-display/MMDVM-Display.ini.example > "$INI"
+	chmod 0644 "$INI"
+	echo "Created $INI: set Display there, then restart mmdvm-info and mmdvm-display"
+fi
+exit 0

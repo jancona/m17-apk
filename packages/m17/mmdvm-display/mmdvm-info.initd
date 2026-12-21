@@ -1,0 +1,57 @@
+#!/sbin/openrc-run
+# shellcheck shell=sh
+# mmdvm-info - tells mmdvm-display the address, temperature, callsign and
+# frequencies, over MQTT. Only runs when a display is set.
+
+description="System information for mmdvm-display"
+
+: "${MMDVM_DISPLAY_CONFIG:=/etc/mmdvm-display/MMDVM-Display.ini}"
+: "${M17_GATEWAY_CONFIG:=/etc/m17-gateway.ini}"
+
+supervisor=supervise-daemon
+command=/usr/bin/MMDVM-Info
+command_args="/usr/share/mmdvm-display/MMDVM-Info.ini"
+command_user="mmdvm-display:mmdvm-display"
+output_log="/var/log/mmdvm-display/mmdvm-info.log"
+error_log="/var/log/mmdvm-display/mmdvm-info.log"
+respawn_delay=30
+respawn_max=0
+
+depend() {
+	need localmount
+	use mosquitto logger
+	after m17os-config m17os-bindmounts
+}
+
+# host_ini FILE - what MMDVM-Display reads of MMDVM-Host's settings, from
+# m17-gateway's. It keeps asking until there is an Id, so give it one.
+host_ini() {
+	awk -F= '
+		/^[[:space:]]*\[/ { gsub(/[][[:space:]]/, ""); section = $0; next }
+		/^[[:space:]]*[;#]/ { next }
+		{ key = $1; gsub(/[[:space:]]/, "", key)
+		  value = substr($0, index($0, "=") + 1); gsub(/^[[:space:]]+|[[:space:]]+$/, "", value)
+		  v[section "." key] = value }
+		END {
+			print "[General]"
+			print "Callsign=" v["General.Callsign"]
+			print "Id=1"
+			print "Duplex=" (v["Radio.Duplex"] == "true" ? 1 : 0)
+			print "[Modem]"
+			print "RXFrequency=" v["Radio.RXFrequency"]
+			print "TXFrequency=" v["Radio.TXFrequency"]
+		}' "$1"
+}
+
+start_pre() {
+	[ -r "$MMDVM_DISPLAY_CONFIG" ] || { eerror "$MMDVM_DISPLAY_CONFIG not found"; return 1; }
+	case "$(sed -n 's/^Display=[[:space:]]*\([A-Za-z0-9]*\).*/\1/p' "$MMDVM_DISPLAY_CONFIG")" in
+		""|Dummy) einfo "No display set in $MMDVM_DISPLAY_CONFIG: not starting"; return 1 ;;
+	esac
+	checkpath -d -o mmdvm-display:mmdvm-display -m 0755 /run/mmdvm-display /var/log/mmdvm-display
+	checkpath -f -o mmdvm-display:mmdvm-display -m 0644 /var/log/mmdvm-display/mmdvm-info.log
+	if [ -r "$M17_GATEWAY_CONFIG" ]; then
+		host_ini "$M17_GATEWAY_CONFIG" > /run/mmdvm-display/host.ini
+	fi
+	return 0
+}

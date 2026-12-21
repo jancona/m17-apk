@@ -1,0 +1,27 @@
+#!/sbin/openrc-run
+# shellcheck shell=sh
+# mmdvm-display-halt - the last thing a power-off does: says on the OLED that
+# the power can be cut, once nothing on the SD card can be written to. For
+# the shutdown runlevel. See stop_post in mmdvm-display.
+
+description="Says on the OLED when it's safe to power off"
+
+depend() {
+	after killprocs savecache mount-ro
+}
+
+start() {
+	# A reboot, or no screen
+	[ -e /run/poweroff-requested ] || return 0
+	[ -r /run/mmdvm-display/shutdown.ini ] || return 0
+
+	# Still writable: leave "Don't power off" on the screen
+	if awk '$1 ~ "^/dev/" && $4 ~ /^rw(,|$)/ { found = 1 } END { exit !found }' /proc/mounts; then
+		ewarn "A disk is still writable"
+		return 0
+	fi
+
+	/usr/bin/mmdvm-display-message /run/mmdvm-display/shutdown.ini \
+		"Safe to" "power off"
+	return 0
+}

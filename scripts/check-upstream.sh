@@ -17,6 +17,9 @@
 #   m17-firmware-mmdvm-hs last commit that changed release/ in MMDVM_HS
 #   m17-firmware-mmdvm    last commit that changed release/ in MMDVM
 #   m17-sx1255-overlay    last commit that changed the .dtbo
+#   mmdvm-display         built from branches of jancona forks, pinned by hand:
+#                         only a note when the projects they come from have
+#                         commits those don't
 # For git snapshots, a new commit on the same day as the pinned one bumps
 # pkgrel, so the version still goes up.
 
@@ -116,6 +119,18 @@ check_files() {
 	fi
 }
 
+# check_fork PKG VAR FORK OWNER BRANCH - note if OWNER's BRANCH has commits
+# that the pinned commit of the fork doesn't
+check_fork() {
+	pinned=$(get_var "$1" "$2")
+	behind=$(gh api "repos/$3/compare/$4:$5...$pinned" --jq '.behind_by') || behind=""
+	case "$behind" in
+		0) ;;
+		""|*[!0-9]*) note "$1: could not compare $3 with $4's $5" ;;
+		*) note "$1: $4/${3#*/} $5 has $behind commit(s) that our branch of $3 doesn't. Merge them there, then update $2." ;;
+	esac
+}
+
 update_release m17-gateway jancona/m17
 update_release m17-firmware-cc1200 M17-Project/CC1200_HAT-fw
 update_snapshot rpi-dashboard M17-Project/rpi-dashboard "" VERSION
@@ -123,6 +138,9 @@ update_snapshot m17-web jancona/m17-web "" 0
 update_snapshot m17-firmware-mmdvm-hs M17-Project/MMDVM_HS release 0
 update_snapshot m17-firmware-mmdvm M17-Project/MMDVM release 0
 update_snapshot m17-sx1255-overlay M17-Project/RaspberryPi_I2S_Slave genericstereoaudiocodec.dtbo 0
+check_fork mmdvm-display _commit jancona/MMDVM-Display M17-Project master
+check_fork mmdvm-display _info_commit jancona/MMDVM-Info M17-Project master
+check_fork mmdvm-display _oled_commit jancona/ArduiPi_OLED MW0MWZ master
 check_files m17-firmware-mmdvm-hs M17-Project/MMDVM_HS release
 check_files m17-firmware-mmdvm M17-Project/MMDVM release
 

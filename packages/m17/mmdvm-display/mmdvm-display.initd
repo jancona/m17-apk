@@ -1,0 +1,53 @@
+#!/sbin/openrc-run
+# shellcheck shell=sh
+# mmdvm-display - shows m17-gateway's status on an OLED, Nextion or other
+# screen. Does not start until Display is set in the settings file, so it
+# can be in a runlevel on systems without a screen.
+
+description="MMDVM and M17 display driver"
+
+: "${MMDVM_DISPLAY_CONFIG:=/etc/mmdvm-display/MMDVM-Display.ini}"
+
+supervisor=supervise-daemon
+command=/usr/bin/MMDVM-Display
+command_args="$MMDVM_DISPLAY_CONFIG"
+command_user="mmdvm-display:mmdvm-display"
+output_log="/var/log/mmdvm-display/mmdvm-display.log"
+error_log="/var/log/mmdvm-display/mmdvm-display.log"
+# Exits when the screen can't be opened: try again now and then
+respawn_delay=30
+respawn_max=0
+
+depend() {
+	need localmount
+	use mosquitto mmdvm-info logger
+	after m17os-config m17os-bindmounts m17-gateway
+}
+
+start_pre() {
+	[ -r "$MMDVM_DISPLAY_CONFIG" ] || { eerror "$MMDVM_DISPLAY_CONFIG not found"; return 1; }
+	case "$(sed -n 's/^Display=[[:space:]]*\([A-Za-z0-9]*\).*/\1/p' "$MMDVM_DISPLAY_CONFIG")" in
+		""|Dummy) einfo "No display set in $MMDVM_DISPLAY_CONFIG: not starting"; return 1 ;;
+	esac
+	# /var/log may be a tmpfs
+	checkpath -d -o mmdvm-display:mmdvm-display -m 0755 /var/log/mmdvm-display
+	checkpath -f -o mmdvm-display:mmdvm-display -m 0644 /var/log/mmdvm-display/mmdvm-display.log
+}
+
+# When the system goes down, say so in place of MMDVM-Display's "OFFLINE".
+# OpenRC can't tell a power-off from a reboot under BusyBox's init, so the
+# poweroff command has to create /run/poweroff-requested first (Cygnet's
+# does). mmdvm-display-halt finishes the job.
+stop_post() {
+	yesno "$RC_GOINGDOWN" || return 0
+	# The settings may be on a filesystem that will be gone by then
+	checkpath -d -m 0755 /run/mmdvm-display
+	cp "$MMDVM_DISPLAY_CONFIG" /run/mmdvm-display/shutdown.ini || return 0
+	if [ -e /run/poweroff-requested ]; then
+		set -- "Shutting" "down" "Don't power off"
+	else
+		set -- "Restarting" "Don't power off"
+	fi
+	/usr/bin/mmdvm-display-message /run/mmdvm-display/shutdown.ini "$@"
+	return 0
+}
