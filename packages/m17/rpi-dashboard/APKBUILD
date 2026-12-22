@@ -1,7 +1,7 @@
 # Maintainer: Jim Ancona, N1ADJ <jancona@users.noreply.github.com>
 pkgname=rpi-dashboard
-_commit=edf518babcb492616732eba57627595250140a3e
-pkgver=1.5.0_git20261221
+_commit=337b52ada716b23dbc0eb9bfb06f2922e48e1afe
+pkgver=1.7.1_git20261222
 pkgrel=0
 pkgdesc="Web dashboard for M17 hotspots running m17-gateway"
 url="https://github.com/M17-Project/rpi-dashboard"
@@ -47,6 +47,6 @@ package() {
 }
 
 sha512sums="
-310892962c32a0d3bb4600f7b789b90bef0a4747927369a9a5edc874b6ef3c28448e7a6a2575eb64fc26e555bbcb1379afd9b84827b3bf114d2152a1cc969e9f  rpi-dashboard-edf518babcb492616732eba57627595250140a3e.tar.gz
+118a7d690a9b9930e57b5dbd237f222955a484f471b16f3208de7ff69961d8c23d5082db726a3bc455910d98770bc83ce02ce98fcc3eaf162ec725f1ce5d23f6  rpi-dashboard-337b52ada716b23dbc0eb9bfb06f2922e48e1afe.tar.gz
 576fdba1b8370be728ec02fc4d10c1ca3031b4fba96461b1a7224bffaba36549172686ad43313029f3acfd8650273fd63f9b44745704c55dc32f91d03a2400eb  nginx-site.conf
 "
