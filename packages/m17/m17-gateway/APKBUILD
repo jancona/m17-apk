@@ -1,7 +1,7 @@
 # Contributor: Jim Ancona, N1ADJ <jancona@users.noreply.github.com>
 # Maintainer: Jim Ancona, N1ADJ <jancona@users.noreply.github.com>
 pkgname=m17-gateway
-pkgver=0.12.1
+pkgver=0.12.3
 pkgrel=0
 pkgdesc="M17 hotspot gateway for CC1200, SX1255 and MMDVM radio HATs"
 url="https://github.com/jancona/m17"
@@ -61,6 +61,6 @@ package() {
 }
 
 sha512sums="
-d60cee5d856cebb65693eb9dc2cc3967f4f75d911dd10a3123da8016c96627e9550a201a2106e912ad93df59b49b798b9da1dbf582bed6699356a329fd6afb95  m17-gateway-0.12.1.tar.gz
+9aa0a84207d742b470d4f8e0672722d8b18f6224da20aad4737badc0d15616e6831eb0b7df9a1daca712ad5e149ee3966915f42b2338c832f1a0ce9ebaee71dc  m17-gateway-0.12.3.tar.gz
 7079cb1b5f81152e3c919f3b581feab0116a9f5d48ac81499cad60d53a8e85fd06286002af9a39f2b72ace3d203daa43449e8001731e76e0141630f901b6a5d7  m17-gateway.initd
 "
